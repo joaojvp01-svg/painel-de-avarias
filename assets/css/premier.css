@@ -1,0 +1,49 @@
+/* Identidade visual PremieRpet
+   Cor principal laranja #EC6F01 · neutros preto #010101 e off-white #EBEBE3
+   Apoio: azul-marinho #003563, bege areia #D3B788, cinza pedra #D4CFC9, taupe #A29992, café #4F3429
+   Títulos em Sora, textos em Roboto. */
+@font-face { font-family: "Sora"; font-weight: 600; font-style: normal; font-display: swap; src: url("../fonts/sora-600.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fonts/sora-700.woff2") format("woff2"); }
+@font-face { font-family: "Sora"; font-weight: 800; font-style: normal; font-display: swap; src: url("../fonts/sora-800.woff2") format("woff2"); }
+@font-face { font-family: "Roboto"; font-weight: 400; font-style: normal; font-display: swap; src: url("../fonts/roboto-400.woff2") format("woff2"); }
+@font-face { font-family: "Roboto"; font-weight: 500; font-style: normal; font-display: swap; src: url("../fonts/roboto-500.woff2") format("woff2"); }
+@font-face { font-family: "Roboto"; font-weight: 700; font-style: normal; font-display: swap; src: url("../fonts/roboto-700.woff2") format("woff2"); }
+
+:root {
+  /* marca */
+  --laranja: #EC6F01;
+  --laranja-vivo: #FC6A00;
+  --laranja-escuro: #B5480D;
+  --marrom-queimado: #51240D;
+  --preto: #010101;
+  --offwhite: #EBEBE3;
+  --cinza-claro: #E8E8E8;
+  --marinho: #003563;
+  --bege: #D3B788;
+  --pedra: #D4CFC9;
+  --taupe: #A29992;
+  --cafe: #4F3429;
+
+  /* uso */
+  --bg: var(--offwhite);
+  --surface: #ffffff;
+  --surface-2: #F5F4EF;
+  --line: #DEDBD2;
+  --fg: #1B1714;
+  --muted: #6B625B;
+  --faint: var(--taupe);
+  --brand: var(--laranja);
+  --brand-soft: #FCE9D9;
+  --brand-ink: #B5480D;
+  --bar2: var(--marinho);
+  --on-bar2: #ffffff;
+  --bad: #C2372F;
+  --ok: #2E7D4F;
+
+  --f-head: "Sora", "Segoe UI", Arial, sans-serif;
+  --f-body: "Roboto", "Segoe UI", Tahoma, Arial, sans-serif;
+  --f-num: "Sora", "Segoe UI", Arial, sans-serif;
+
+  --grad-marca: linear-gradient(120deg, var(--laranja-escuro) 0%, var(--marrom-queimado) 55%, var(--preto) 100%);
+  --raio: 16px;
+}

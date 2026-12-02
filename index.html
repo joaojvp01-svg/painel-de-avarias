@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel de Avarias · CD Barueri</title>
+<meta name="description" content="Avarias e faltas do CD Barueri: pedidos implantados, clientes, motivos e itens. Projeto de Redução de Avarias.">
+<link rel="icon" type="image/png" href="assets/img/favicon.png">
+<link rel="stylesheet" href="assets/css/premier.css">
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+
+<header class="pr-top">
+  <div class="pr-top-in">
+    <img class="logo" src="assets/img/logo-premierpet-branco.png" alt="PremieRpet" width="139" height="34">
+    <span class="pr-div" aria-hidden="true"></span>
+    <span class="marca">Avarias <b>CD Barueri</b></span>
+    <nav class="pr-tabs" role="tablist" aria-label="Seções">
+      <button role="tab" id="t-painel" data-view="painel" data-modo="implantacao" aria-selected="true" aria-controls="painel">Mês da implantação</button>
+      <button role="tab" id="t-painel-nf" data-view="painel" data-modo="nf_original" aria-selected="false" aria-controls="painel">Mês da NF original</button>
+      <button role="tab" id="t-clientes" data-view="clientes" aria-selected="false" aria-controls="clientes">Clientes</button>
+      <button role="tab" id="t-motivos" data-view="motivos" aria-selected="false" aria-controls="motivos">Motivos</button>
+      <button role="tab" id="t-itens" data-view="itens" aria-selected="false" aria-controls="itens">Itens</button>
+      <button role="tab" id="t-atualizar" data-view="atualizar" aria-selected="false" aria-controls="atualizar">Atualizar dados</button>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" aria-label="Apresentação">
+  <span class="quad" aria-hidden="true"></span>
+  <div class="hero-in">
+    <div class="hero-txt">
+      <span class="eyebrow">Projeto de Redução de Avarias</span>
+      <h1>Avarias e faltas · <b>CD Barueri</b></h1>
+      <div class="hero-meta">
+        <span class="chip on">2026</span>
+        <span class="chip">Dados até <span id="dados-ate">—</span></span>
+        <button type="button" class="chip aviso" id="chip-local" hidden>Atualização local não publicada</button>
+        <button type="button" class="btn-claro" id="baixar">↓ Baixar relatório</button>
+        <span class="hero-msg" id="baixar-msg" role="status"></span>
+      </div>
+      <span class="assinatura">Tempo de nutrir. De verdade.</span>
+    </div>
+    <img class="hero-pet" src="assets/img/pet-cao-e-gato.png" alt="" width="321" height="260">
+  </div>
+</section>
+
+<main class="pr-wrap">
+
+  <!-- ================= PAINEL (mês da implantação / mês da NF original) ================= -->
+  <section id="painel" class="pr-view" role="tabpanel" aria-labelledby="t-painel">
+    <p class="pr-lede" id="resumo"><span class="skel">carregando os dados</span></p>
+
+    <div class="pr-summary" id="indicadores">
+      <div class="pr-sum hl">
+        <span class="lbl"><i class="pr-sw av-c"></i>Peso avariado</span>
+        <span class="v num skel" data-k="totais.avaria_kg">—</span>
+        <span class="s"><span data-k="totais.avaria_qtd">—</span> pedidos implantados</span>
+      </div>
+      <div class="pr-sum">
+        <span class="lbl"><i class="pr-sw fa-c"></i>Peso em falta</span>
+        <span class="v num skel" data-k="totais.falta_kg">—</span>
+        <span class="s"><span data-k="totais.falta_qtd">—</span> pedidos implantados</span>
+      </div>
+      <div class="pr-sum">
+        <span class="lbl">NFs originais afetadas</span>
+        <span class="v num skel" data-k="totais.nfs_afetadas">—</span>
+        <span class="s">notas de faturamento com ocorrência</span>
+      </div>
+      <div class="pr-sum">
+        <span class="lbl">Valor implantado</span>
+        <span class="v num skel" data-k="totais.valor_total">—</span>
+        <span class="s">soma das NFs de implantação</span>
+      </div>
+      <div class="pr-sum">
+        <span class="lbl">Últimos 30 dias</span>
+        <span class="v num skel" data-k="u30.peso_kg">—</span>
+        <span class="s"><span data-k="u30.qtd">—</span> pedidos · <span data-k="u30.inicio">—</span> a <span data-k="u30.fim">—</span></span>
+      </div>
+    </div>
+
+    <div class="pr-grid">
+      <article class="pr-panel" id="card-mes">
+        <div class="pr-ph">
+          <div><h2 id="mes-titulo">Peso por mês da implantação</h2><p id="mes-nota">Mês em que o pedido de reposição foi implantado (faturado) · kg líquido</p></div>
+          <div class="pr-legend"><span><i class="pr-sw av-c"></i>Avaria</span><span><i class="pr-sw fa-c"></i>Falta</span></div>
+        </div>
+        <div class="pr-pb"><div class="pr-chart" id="grafico-mes"></div></div>
+      </article>
+      <article class="pr-panel" id="card-dia">
+        <div class="pr-ph">
+          <div><h2>Implantações por dia</h2><p>Dia em que o pedido foi implantado · kg líquido</p></div>
+          <div class="pr-legend"><span><i class="pr-sw av-c"></i>Avaria</span><span><i class="pr-sw fa-c"></i>Falta</span></div>
+          <div class="pr-seg" role="group" aria-label="Período">
+            <button type="button" id="p30" data-dias="30" aria-pressed="true">30 dias</button>
+            <button type="button" id="p90" data-dias="90" aria-pressed="false">90 dias</button>
+            <button type="button" id="pall" data-dias="0" aria-pressed="false">Tudo</button>
+          </div>
+        </div>
+        <div class="pr-pb"><div class="pr-chart" id="grafico-dia"></div></div>
+      </article>
+    </div>
+
+    <div class="pr-grid">
+      <article class="pr-panel" id="card-tabela-mes">
+        <div class="pr-ph"><div><h2>Relação mensal</h2><p>Clique em um mês para filtrar o detalhamento</p></div></div>
+        <div class="pr-pb pr-scroll short">
+          <table class="pr-tbl" id="tabela-mes">
+            <thead><tr>
+              <th id="th-mes">Mês implantação</th><th class="r">Avarias</th><th class="r">Avaria kg</th><th class="r">Faltas</th>
+              <th class="r">Falta kg</th><th class="r">Total kg</th><th class="r pr-hide-sm">Valor</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+      <article class="pr-panel" id="card-aba">
+        <div class="pr-ph"><div><h2>Por canal e transportadora</h2><p>Onde o pedido foi implantado · kg líquido</p></div></div>
+        <div class="pr-pb pr-scroll short">
+          <table class="pr-tbl" id="tabela-aba">
+            <thead><tr><th>Canal / transportadora</th><th class="r">Pedidos</th><th class="r">Avaria kg</th><th class="r">Falta kg</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+    </div>
+
+    <article class="pr-panel" id="detalhamento">
+      <div class="pr-ph"><div><h2>Detalhamento por nota</h2><p>Cada linha é um pedido implantado, com a NF de faturamento que teve avaria ou falta</p></div></div>
+      <div class="pr-pb">
+        <div class="pr-tools">
+          <input class="pr-search" id="busca" type="search" placeholder="Buscar NF, pedido, cliente, canal ou observação" aria-label="Buscar">
+          <div class="pr-seg" role="group" aria-label="Tipo">
+            <button type="button" data-tipo="" aria-pressed="true">Todos</button>
+            <button type="button" data-tipo="Avaria" aria-pressed="false">Avaria</button>
+            <button type="button" data-tipo="Falta" aria-pressed="false">Falta</button>
+          </div>
+          <button type="button" class="pr-chipbtn" id="mes-sel" hidden></button>
+          <span class="pr-count" id="contagem"></span>
+        </div>
+        <div class="pr-scroll">
+          <table class="pr-tbl" id="tabela-detalhe">
+            <thead><tr>
+              <th><button type="button" data-sort="nf_implantacao">NF implantação</button></th>
+              <th class="pr-hide-sm"><button type="button" data-sort="pedido_implantado">Pedido</button></th>
+              <th class="pr-hide-sm"><button type="button" data-sort="cliente">Cliente</button></th>
+              <th><button type="button" data-sort="tipo">Tipo</button></th>
+              <th><button type="button" data-sort="nf_original">NF original</button></th>
+              <th><button type="button" data-sort="data_nf_original">Data NF orig.</button></th>
+              <th><button type="button" data-sort="data_implantacao">Implantação</button></th>
+              <th class="r"><button type="button" data-sort="peso_liquido_kg">Peso kg</button></th>
+              <th class="r pr-hide-sm"><button type="button" data-sort="valor_implantacao">Valor</button></th>
+              <th class="pr-hide-sm"><button type="button" data-sort="aba">Canal</button></th>
+              <th class="pr-hide-sm">Observação</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+
+    <p class="pr-method"><b>Critérios.</b> Ano de 2026. Duas visões: pelo mês da implantação, mesmo critério do Relatório de Entregas, e pelo mês da NF original, que mostra quando a mercadoria saiu. Avaria e falta conforme a observação do pedido implantado; problema de fabricação conta como avaria e não reconhecimento de entrega como falta. Peso líquido do pedido implantado.</p>
+  </section>
+
+  <!-- ================= CLIENTES ================= -->
+  <section id="clientes" class="pr-view" role="tabpanel" aria-labelledby="t-clientes" hidden>
+    <div class="pr-sec">
+      <h2>Avarias e faltas por cliente</h2>
+      <div class="pr-tools">
+        <div class="pr-seg" role="group" aria-label="Tipo de ocorrência">
+          <button type="button" data-clitipo="" aria-pressed="true">Avaria + falta</button>
+          <button type="button" data-clitipo="Avaria" aria-pressed="false">Avaria</button>
+          <button type="button" data-clitipo="Falta" aria-pressed="false">Falta</button>
+        </div>
+        <div class="pr-seg" role="group" aria-label="Medida">
+          <button type="button" data-climed="kg" aria-pressed="true">Peso kg</button>
+          <button type="button" data-climed="ped" aria-pressed="false">Pedidos</button>
+        </div>
+      </div>
+    </div>
+    <p class="pr-lede" id="cli-resumo"></p>
+    <div class="pr-summary c4">
+      <div class="pr-sum hl"><span class="lbl">Clientes com ocorrência</span><span class="v num skel" data-k="cli.clientes">—</span><span class="s"><span data-k="cli.pedidos">—</span> pedidos implantados em 2026</span></div>
+      <div class="pr-sum"><span class="lbl">Clientes recorrentes</span><span class="v num skel" data-k="cli.recorrentes">—</span><span class="s">3 ou mais ocorrências · <span data-k="cli.recorrentes_pedidos">—</span> pedidos</span></div>
+      <div class="pr-sum"><span class="lbl">Peso nos 10 maiores</span><span class="v num skel" data-k="cli.top10_pct">—</span><span class="s">do kg implantado em 2026</span></div>
+      <div class="pr-sum"><span class="lbl">Pedidos sem cliente</span><span class="v num skel" data-k="cli.sem_cliente">—</span><span class="s">completados no próximo envio do Consolidado</span></div>
+    </div>
+    <article class="pr-panel">
+      <div class="pr-ph">
+        <div><h2>Ranking de clientes</h2><p id="cli-nota">Os 20 clientes com mais peso implantado · 2026</p></div>
+        <div class="pr-legend"><span><i class="pr-sw av-c"></i>Avaria</span><span><i class="pr-sw fa-c"></i>Falta</span></div>
+      </div>
+      <div class="pr-pb"><div class="pr-chart" id="cli-grafico"></div></div>
+    </article>
+    <article class="pr-panel">
+      <div class="pr-ph"><div><h2>Todos os clientes</h2><p>Razão social do cliente · mês da implantação · clique em um cliente para ver os pedidos</p></div></div>
+      <div class="pr-pb">
+        <div class="pr-tools">
+          <input class="pr-search" id="busca-cli" type="search" placeholder="Buscar cliente ou código" aria-label="Buscar cliente">
+          <span class="pr-count" id="contagem-cli"></span>
+        </div>
+        <div class="pr-scroll">
+          <table class="pr-tbl" id="tabela-clientes">
+            <thead><tr>
+              <th><button type="button" data-csort="cliente">Cliente (razão social)</button></th>
+              <th class="pr-hide-sm"><button type="button" data-csort="codigo_cliente">Código</button></th>
+              <th class="r"><button type="button" data-csort="pedidos">Pedidos</button></th>
+              <th class="r"><button type="button" data-csort="avaria_qtd">Avarias</button></th>
+              <th class="r"><button type="button" data-csort="falta_qtd">Faltas</button></th>
+              <th class="r pr-hide-sm"><button type="button" data-csort="avaria_kg">Avaria kg</button></th>
+              <th class="r pr-hide-sm"><button type="button" data-csort="falta_kg">Falta kg</button></th>
+              <th class="r"><button type="button" data-csort="total_kg">Total kg</button></th>
+              <th class="r pr-hide-sm"><button type="button" data-csort="valor">Valor</button></th>
+              <th class="r pr-hide-sm"><button type="button" data-csort="meses_com_ocorrencia">Meses</button></th>
+              <th class="pr-hide-sm"><button type="button" data-csort="ultimo">Último caso</button></th>
+              <th class="pr-hide-sm"><button type="button" data-csort="canal">Canal</button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+    <article class="pr-panel" id="card-cli-pedidos" hidden>
+      <div class="pr-ph"><div><h2 id="cli-sel-nome">—</h2><p>Pedidos implantados do cliente em 2026</p></div><button type="button" class="pr-chipbtn" id="cli-fechar">Fechar ×</button></div>
+      <div class="pr-pb pr-scroll">
+        <table class="pr-tbl" id="tabela-cli-pedidos">
+          <thead><tr><th>NF implantação</th><th>Tipo</th><th>NF original</th><th>Implantação</th><th class="r">Peso kg</th><th class="r pr-hide-sm">Valor</th><th class="pr-hide-sm">Observação</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
+  <!-- ================= MOTIVOS ================= -->
+  <section id="motivos" class="pr-view" role="tabpanel" aria-labelledby="t-motivos" hidden>
+    <div class="pr-sec"><h2>Motivos de avaria no CD</h2><div class="pr-legend"><span><i class="pr-sw av-c"></i>Paraná</span><span><i class="pr-sw fa-c"></i>Dourado</span></div></div>
+    <p class="pr-lede" id="cd-resumo"></p>
+    <div class="pr-summary c4">
+      <div class="pr-sum hl"><span class="lbl">Kg avariado no CD</span><span class="v num skel" data-k="cd.peso_kg">—</span><span class="s"><span data-k="cd.unidades">—</span> unidades · até <span data-k="cd.fim">—</span></span></div>
+      <div class="pr-sum"><span class="lbl">Valor avariado</span><span class="v num skel" data-k="cd.valor">—</span><span class="s">devolvido às fábricas</span></div>
+      <div class="pr-sum"><span class="lbl">Movimentação</span><span class="v num skel" data-k="cd.movimentacao_pct">—</span><span class="s"><span data-k="cd.movimentacao_kg">—</span> do peso avariado</span></div>
+      <div class="pr-sum"><span class="lbl">Aguardando faturamento</span><span class="v num skel" data-k="cd.pendente_kg">—</span><span class="s">lançado e ainda sem NF para a fábrica</span></div>
+    </div>
+    <div class="pr-grid">
+      <article class="pr-panel">
+        <div class="pr-ph"><div><h2>Kg avariado por mês</h2><p>Data do lançamento da avaria · kg por fábrica de destino</p></div>
+          <div class="pr-legend"><span><i class="pr-sw av-c"></i>Paraná</span><span><i class="pr-sw fa-c"></i>Dourado</span></div></div>
+        <div class="pr-pb"><div class="pr-chart" id="cd-grafico-mes"></div></div>
+      </article>
+      <article class="pr-panel">
+        <div class="pr-ph"><div><h2>Por motivo</h2><p>Kg avariado em 2026 e participação de cada motivo</p></div></div>
+        <div class="pr-pb"><div class="pr-chart" id="cd-grafico-motivo"></div></div>
+      </article>
+    </div>
+    <article class="pr-panel">
+      <div class="pr-ph"><div><h2>Motivo por mês</h2><p>Kg avariado no CD</p></div></div>
+      <div class="pr-pb pr-scroll short"><table class="pr-tbl" id="cd-tabela-motivo-mes"><thead></thead><tbody></tbody></table></div>
+    </article>
+    <div class="pr-grid">
+      <article class="pr-panel">
+        <div class="pr-ph"><div><h2>Itens mais avariados no CD</h2><p>Os 15 itens com mais kg avariado em 2026</p></div>
+          <div class="pr-legend"><span><i class="pr-sw av-c"></i>Movimentação</span><span><i class="pr-sw fa-c"></i>Outros motivos</span></div></div>
+        <div class="pr-pb"><div class="pr-chart" id="cd-grafico-item"></div></div>
+      </article>
+      <article class="pr-panel">
+        <div class="pr-ph"><div><h2>Por tamanho de embalagem</h2><p>Kg avariado no CD em 2026</p></div></div>
+        <div class="pr-pb"><div class="pr-chart" id="cd-grafico-faixa"></div></div>
+      </article>
+    </div>
+    <article class="pr-panel">
+      <div class="pr-ph"><div><h2>Ocorrências na entrega por motivo descrito</h2><p>Pedidos implantados por avaria ou falta em 2026, conforme a observação do pedido</p></div></div>
+      <div class="pr-pb pr-scroll short">
+        <table class="pr-tbl" id="tabela-tipo">
+          <thead><tr><th>Tipo</th><th>Motivo descrito</th><th class="r">Pedidos</th><th class="r">Peso kg</th><th class="r">Valor</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </article>
+  </section>
+
+  <!-- ================= ITENS ================= -->
+  <section id="itens" class="pr-view" role="tabpanel" aria-labelledby="t-itens" hidden>
+    <div class="pr-sec">
+      <h2>Itens com avaria e falta</h2>
+      <div class="pr-tools">
+        <div class="pr-seg" role="group" aria-label="Tipo de ocorrência">
+          <button type="button" data-ittipo="" aria-pressed="true">Avaria + falta</button>
+          <button type="button" data-ittipo="Avaria" aria-pressed="false">Avaria</button>
+          <button type="button" data-ittipo="Falta" aria-pressed="false">Falta</button>
+        </div>
+        <div class="pr-seg" role="group" aria-label="Medida">
+          <button type="button" data-itmed="kg" aria-pressed="true">Peso kg</button>
+          <button type="button" data-itmed="un" aria-pressed="false">Unidades</button>
+        </div>
+      </div>
+    </div>
+    <p class="pr-lede" id="itens-resumo"></p>
+    <div class="pr-summary c4">
+      <div class="pr-sum hl"><span class="lbl">Peso com item identificado</span><span class="v num skel" data-k="it.peso_kg">—</span><span class="s"><span data-k="it.avaria_kg">—</span> avaria · <span data-k="it.falta_kg">—</span> falta</span></div>
+      <div class="pr-sum"><span class="lbl">Unidades</span><span class="v num skel" data-k="it.unidades">—</span><span class="s">sacos, caixas e pacotes implantados</span></div>
+      <div class="pr-sum"><span class="lbl">Itens (SKUs)</span><span class="v num skel" data-k="it.skus">—</span><span class="s">produtos diferentes afetados</span></div>
+      <div class="pr-sum"><span class="lbl">Pedidos com itens</span><span class="v num skel" data-k="it.pedidos_com_itens">—</span><span class="s">de <span data-k="it.pedidos_periodo">—</span> implantados entre <span data-k="it.inicio">—</span> e <span data-k="it.fim">—</span></span></div>
+    </div>
+    <article class="pr-panel">
+      <div class="pr-ph">
+        <div><h2>Ranking de itens</h2><p id="sku-nota">Os 15 itens com mais peso implantado</p></div>
+        <div class="pr-legend"><span><i class="pr-sw av-c"></i>Avaria</span><span><i class="pr-sw fa-c"></i>Falta</span></div>
+      </div>
+      <div class="pr-pb"><div class="pr-chart" id="grafico-sku"></div></div>
+    </article>
+    <div class="pr-grid">
+      <article class="pr-panel">
+        <div class="pr-ph"><div><h2>Por tamanho de embalagem</h2><p>Peso da embalagem informado na descrição do produto</p></div></div>
+        <div class="pr-pb"><div class="pr-chart" id="grafico-faixa"></div></div>
+      </article>
+      <article class="pr-panel">
+        <div class="pr-ph"><div><h2>Por linha de produto</h2><p>Rações, úmidos, petiscos e areia</p></div></div>
+        <div class="pr-pb"><div class="pr-chart" id="grafico-categoria"></div></div>
+      </article>
+    </div>
+    <article class="pr-panel">
+      <div class="pr-ph"><div><h2>Todos os itens</h2><p>Clique no título da coluna para ordenar</p></div></div>
+      <div class="pr-pb">
+        <div class="pr-tools">
+          <input class="pr-search" id="busca-sku" type="search" placeholder="Buscar item ou código" aria-label="Buscar item">
+          <span class="pr-count" id="contagem-sku"></span>
+        </div>
+        <div class="pr-scroll">
+          <table class="pr-tbl" id="tabela-sku">
+            <thead><tr>
+              <th><button type="button" data-ssort="codigo_produto">Código</button></th>
+              <th><button type="button" data-ssort="descricao">Descrição</button></th>
+              <th class="pr-hide-sm"><button type="button" data-ssort="categoria">Linha</button></th>
+              <th class="r pr-hide-sm"><button type="button" data-ssort="embalagem_kg">Emb. kg</button></th>
+              <th class="r"><button type="button" data-ssort="pedidos">Pedidos</button></th>
+              <th class="r"><button type="button" data-ssort="unidades">Unid.</button></th>
+              <th class="r"><button type="button" data-ssort="avaria_kg">Avaria kg</button></th>
+              <th class="r"><button type="button" data-ssort="falta_kg">Falta kg</button></th>
+              <th class="r"><button type="button" data-ssort="total_kg">Total kg</button></th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- ================= ATUALIZAR DADOS ================= -->
+  <section id="atualizar" class="pr-view" role="tabpanel" aria-labelledby="t-atualizar" hidden>
+    <div class="pr-sec"><h2>Atualizar dados</h2></div>
+    <div class="up-intro">
+      <img src="assets/img/pet-filhote.png" alt="" width="186" height="260">
+      <div>
+        <p class="pr-lede"><b>Como atualizar o painel.</b> O site lê o Excel aqui no navegador; nenhuma planilha é enviada para a internet.</p>
+        <ol>
+          <li>Arraste a planilha para o quadro certo. O painel deste computador muda na hora.</li>
+          <li>Para todos verem, clique em <b>Baixar arquivos de dados</b> e substitua a pasta <b>data</b> do site no GitHub. A Vercel publica sozinha em seguida.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="up-pend" id="up-pend" hidden>
+      <h3>Atualização ainda não publicada</h3>
+      <p id="up-pend-txt"></p>
+      <div class="acoes">
+        <button type="button" class="btn" id="up-exportar">↓ Baixar arquivos de dados</button>
+        <button type="button" class="btn sec" id="up-descartar">Voltar para os dados publicados</button>
+      </div>
+    </div>
+    <div class="pr-up-grid">
+      <article class="pr-panel">
+        <div class="pr-ph"><div><h2>Planilha Consolidado</h2><p id="up-status-ocorrencias">—</p></div><span class="pr-badge">Diária</span></div>
+        <div class="pr-pb">
+          <label class="pr-drop" id="up-zona-c" for="up-file-c">
+            <input type="file" id="up-file-c" accept=".xlsx" multiple>
+            <span class="ic" aria-hidden="true">↑</span>
+            <b>Enviar Consolidado (.xlsx)</b>
+            <span>Atualiza os pedidos já guardados e acrescenta os novos. Aceita o 1º e o 2º semestre, juntos ou separados</span>
+          </label>
+          <div class="pr-up-msg" id="up-msg-c" role="status" hidden><span class="t"></span><div class="pr-up-bar"><i></i></div></div>
+        </div>
+      </article>
+      <article class="pr-panel">
+        <div class="pr-ph"><div><h2>Relatório de itens (Lincros)</h2><p id="up-status-itens">—</p></div><span class="pr-badge">A cada relatório</span></div>
+        <div class="pr-pb">
+          <label class="pr-drop" id="up-zona-i" for="up-file-i">
+            <input type="file" id="up-file-i" accept=".xlsx" multiple>
+            <span class="ic" aria-hidden="true">↑</span>
+            <b>Enviar DetalhesItemRota ou o consolidado de itens (.xlsx)</b>
+            <span>Soma aos itens já guardados, sem duplicar. Aceita vários arquivos de uma vez</span>
+          </label>
+          <div class="pr-up-msg" id="up-msg-i" role="status" hidden><span class="t"></span><div class="pr-up-bar"><i></i></div></div>
+        </div>
+      </article>
+      <article class="pr-panel">
+        <div class="pr-ph"><div><h2>Avarias do CD (motivos)</h2><p id="up-status-avarias_cd">—</p></div><span class="pr-badge">Dourado-SP e Paraná-PR</span></div>
+        <div class="pr-pb">
+          <label class="pr-drop" id="up-zona-m" for="up-file-m">
+            <input type="file" id="up-file-m" accept=".xlsx" multiple>
+            <span class="ic" aria-hidden="true">↑</span>
+            <b>Enviar planilhas de avaria do CD (.xlsx)</b>
+            <span>Uma ou as duas fábricas. Mantenha "SP" ou "PR" no nome do arquivo; cada envio substitui os lançamentos daquela fábrica</span>
+          </label>
+          <div class="pr-up-msg" id="up-msg-m" role="status" hidden><span class="t"></span><div class="pr-up-bar"><i></i></div></div>
+        </div>
+      </article>
+    </div>
+    <p class="pr-method">Ordem sugerida: primeiro o Consolidado, depois os itens. Os itens só são ligados a pedidos que já estão no Consolidado. As planilhas de avaria do CD são independentes.</p>
+  </section>
+
+</main>
+
+<footer class="rodape">
+  <div class="rodape-in">
+    <img class="ass" src="assets/img/logo-premierpet-assinatura.png" alt="PremieRpet · Tempo de nutrir. De verdade." width="164" height="46">
+    <p>Projeto de Redução de Avarias · CD Barueri · Logística</p>
+    <img class="pet" src="assets/img/pet-filhote.png" alt="" width="50" height="70">
+  </div>
+</footer>
+
+<script src="assets/js/vendor/d3.v7.min.js"></script>
+<script src="assets/js/dados.js"></script>
+<script src="assets/js/calculos.js"></script>
+<script src="assets/js/leitor-xlsx.js"></script>
+<script src="assets/js/graficos.js"></script>
+<script src="assets/js/painel.js"></script>
+<script src="assets/js/relatorio.js"></script>
+<script src="assets/js/atualizar.js"></script>
+<script>dash.iniciar();</script>
+</body>
+</html>
