@@ -154,6 +154,12 @@ const dash = (() => {
       avisa();
       return 'local';
     },
+    /* Envia para a nuvem uma atualização que ficou só neste navegador. */
+    async publicaLocal(id) {
+      const f = fontes.get(id);
+      if (!f || f.origem !== 'local') return;
+      return this.salva(id, f.data, (f.meta && f.meta.enviado) || 'atualização local');
+    },
     async descartaLocal(id) { await idb.del(id); await carrega(); },
     metaArquivo() {
       const o = {};

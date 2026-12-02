@@ -193,3 +193,4 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
   .pr-sum .v { font-size: 21px; overflow-wrap: anywhere; }
   .pr-sum { padding: 12px; }
 }
+.btn[disabled] { opacity: .55; cursor: not-allowed; }

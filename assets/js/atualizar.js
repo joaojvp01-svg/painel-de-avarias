@@ -69,9 +69,25 @@ window.desenhaAtualizar = function () {
   document.getElementById('up-pend').hidden = !pend.length;
   if (pend.length) document.getElementById('up-pend-txt').textContent =
     `${pend.map((id) => NOMES_FONTE[id]).join(', ')} ${pend.length > 1 ? 'foram atualizados' : 'foi atualizado'} só neste navegador. ` +
-    (nv.configurado ? 'Envie a planilha de novo com a senha liberada para gravar para todos, ou baixe o pacote de dados como cópia.'
+    (nv.configurado ? (nv.senhaDefinida && nv.temSenha ? 'Clique em Gravar para todos para publicar agora.' : 'Informe a senha de atualização acima e clique em Gravar para todos.')
                     : 'Baixe o pacote de dados e substitua a pasta data no GitHub para que todos vejam os mesmos números.');
 };
+(() => {
+  const bt = document.getElementById('up-publicar');
+  const sinc = () => { const nv = dash.nuvem(); bt.hidden = !(nv.configurado && nv.senhaDefinida); bt.disabled = !nv.temSenha; };
+  dash.onData(sinc);
+  document.getElementById('up-senha').addEventListener('submit', () => setTimeout(sinc, 600));
+  document.getElementById('up-sair').addEventListener('click', () => setTimeout(sinc));
+  bt.addEventListener('click', async () => {
+    bt.disabled = true; const txt = bt.textContent; bt.textContent = 'Gravando…';
+    try { for (const id of dash.pendentes()) await dash.publicaLocal(id); }
+    catch (e) {
+      if (e && e.status === 401) dash.esqueceSenha();
+      document.getElementById('up-pend-txt').textContent = (e && e.message) || 'Não foi possível gravar.';
+    }
+    bt.textContent = txt; sinc(); window.desenhaAtualizar();
+  });
+})();
 document.getElementById('up-senha').addEventListener('submit', async (e) => {
   e.preventDefault();
   const inp = document.getElementById('up-senha-in'), bt = e.target.querySelector('button');
