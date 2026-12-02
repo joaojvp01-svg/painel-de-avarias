@@ -130,6 +130,18 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid 
 .up-intro { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--raio); padding: 16px 20px; }
 .up-intro img { width: 110px; height: auto; }
 .up-intro ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14px; }
+.up-nuvem { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: var(--raio); padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; }
+.up-nuvem-st { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+.up-nuvem-st .pt { width: 12px; height: 12px; border-radius: 50%; background: var(--good, #2E7D32); margin-top: 5px; flex: none; }
+.up-nuvem-st .pt.off { background: var(--bad); }
+.up-nuvem h3 { font: 700 16px var(--f-head); margin: 0; }
+.up-nuvem p { margin: 2px 0 0; font-size: 14px; color: var(--muted, #555); max-width: 75ch; }
+.up-senha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.up-senha label { font-size: 13px; font-weight: 700; }
+.up-senha input { font: 400 14px var(--f-body); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; min-width: 180px; }
+.up-senha input:focus { outline: 2px solid var(--brand); outline-offset: 1px; }
+.up-nuvem .btn.sec { color: var(--preto); border-color: var(--line); }
+.up-nuvem .btn.sec:hover { background: var(--surface-2); }
 .up-pend { background: var(--preto); color: #fff; border-radius: var(--raio); padding: 16px 20px; display: grid; gap: 10px; }
 .up-pend h3 { font: 700 17px var(--f-head); color: var(--laranja-vivo); }
 .up-pend p { margin: 0; font-size: 14px; color: #ffffffcc; max-width: 80ch; }

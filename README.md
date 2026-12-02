@@ -1,6 +1,6 @@
 # Painel de Avarias · CD Barueri
 
-Site estático do Projeto de Redução de Avarias (PremieRpet · CD Barueri). Não precisa de servidor, banco de dados nem instalação: é HTML, CSS e JavaScript.
+Site do Projeto de Redução de Avarias (PremieRpet · CD Barueri), em HTML, CSS e JavaScript, publicado na Vercel. Os dados enviados pelo site ficam gravados no **Upstash Redis**, então todos veem os mesmos números assim que uma planilha é enviada.
 
 ## O que tem no site
 - **Mês da implantação** e **Mês da NF original**: indicadores, gráfico mensal, gráfico diário, relação mensal, canal/transportadora e detalhamento por nota.
@@ -17,28 +17,37 @@ Site estático do Projeto de Redução de Avarias (PremieRpet · CD Barueri). N�
 
 Para testar no computador antes de publicar, abra a pasta com um servidor simples (o navegador bloqueia a leitura da pasta `data` se abrir o index.html com duplo clique). Ex.: extensão *Live Server* do VS Code.
 
+## Ligar o banco de dados (Upstash) — uma vez só
+1. Na Vercel, abra o projeto › **Storage** › *Create Database* (ou *Connect Store*) › **Upstash › Redis** (plano gratuito) e conecte ao projeto. A Vercel cria sozinha as variáveis `KV_REST_API_URL` e `KV_REST_API_TOKEN`.
+   - Se for usar um banco Upstash que já existe (ex.: o do Controle de Reentregas), pode: o painel grava tudo com o prefixo `painel-avarias:` e não mistura com os outros apps.
+2. Em **Settings › Environment Variables**, crie `SENHA_ATUALIZACAO` com a senha que os responsáveis vão usar para enviar planilhas.
+3. Em **Deployments**, clique em *Redeploy* para a Vercel aplicar as variáveis.
+4. Abra o site › **Atualizar dados**: o quadro deve mostrar **Dados compartilhados** (ponto verde).
+
+Consultar o painel não pede senha. A senha é pedida só para enviar planilhas, uma vez por computador (botão *Bloquear envio neste computador* para esquecer).
+
 ## Atualizar os números
-1. Abra o site e vá em **Atualizar dados**.
+1. Abra o site e vá em **Atualizar dados**. Informe a senha, se pedido.
 2. Arraste a planilha no quadro certo:
    - **Consolidado** (diária). Aceita o 1º e o 2º semestre juntos ou separados; soma aos pedidos já guardados.
    - **Itens (Lincros)**: DetalhesItemRota ou o consolidado de itens do Power Query.
    - **Avarias do CD**: planilhas "Avaria CD 40 - SP" e "avarias CD 40 - PR" (mantenha SP ou PR no nome).
-3. O painel do seu computador muda na hora. Para todos verem:
-   - clique em **Baixar arquivos de dados** (gera um .zip com a pasta `data`);
-   - no GitHub, substitua os arquivos da pasta `data` pelos do .zip (*Add file › Upload files*, arraste os 4 arquivos para dentro de `data/` e confirme o *commit*);
-   - a Vercel publica a nova versão em cerca de 1 minuto.
+3. Ao aparecer "Todos já veem os novos números", está publicado. Não é preciso mexer no GitHub.
 
-As planilhas nunca saem do computador: a leitura é feita no navegador e só os resultados (JSON) vão para a pasta `data`.
+As planilhas não saem do computador: a leitura é feita no navegador e só os resultados (compactados) vão para o banco.
+
+**Sem o banco conectado** o site continua funcionando: os envios ficam só no computador de quem enviou, e para todos verem é preciso clicar em **Baixar arquivos de dados** e substituir a pasta `data` no GitHub. A pasta `data` também serve de base inicial e de cópia de segurança.
 
 ## Arquivos
 ```
 index.html                 página
+api/dados.js               função da Vercel que lê e grava os dados no Upstash
 assets/css/premier.css     identidade visual (cores, fontes Sora e Roboto)
 assets/css/app.css         layout
 assets/img/                logos PremieRpet e fotos dos pets
 assets/fonts/              Sora e Roboto (locais, não dependem de internet externa)
 assets/js/vendor/d3.v7.min.js
-assets/js/dados.js         carrega a pasta data e guarda atualizações locais
+assets/js/dados.js         carrega os dados (Upstash, pasta data ou cópia local) e grava os envios
 assets/js/calculos.js      indicadores
 assets/js/leitor-xlsx.js   leitura das planilhas e regras de classificação
 assets/js/graficos.js      gráficos

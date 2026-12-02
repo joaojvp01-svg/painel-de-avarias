@@ -352,12 +352,25 @@
     <div class="up-intro">
       <img src="assets/img/pet-filhote.png" alt="" width="186" height="260">
       <div>
-        <p class="pr-lede"><b>Como atualizar o painel.</b> O site lê o Excel aqui no navegador; nenhuma planilha é enviada para a internet.</p>
-        <ol>
+        <p class="pr-lede"><b>Como atualizar o painel.</b> O site lê o Excel aqui no navegador e grava só os resultados; a planilha em si não sai do computador.</p>
+        <ol id="up-passos-nuvem" hidden>
+          <li>Informe a senha de atualização (uma vez por computador).</li>
+          <li>Arraste a planilha para o quadro certo. Ao terminar, <b>todos que abrirem o painel já veem os novos números</b>.</li>
+        </ol>
+        <ol id="up-passos-local">
           <li>Arraste a planilha para o quadro certo. O painel deste computador muda na hora.</li>
           <li>Para todos verem, clique em <b>Baixar arquivos de dados</b> e substitua a pasta <b>data</b> do site no GitHub. A Vercel publica sozinha em seguida.</li>
         </ol>
       </div>
+    </div>
+    <div class="up-nuvem" id="up-nuvem" hidden>
+      <div class="up-nuvem-st"><span class="pt" id="up-nuvem-pt"></span><div><h3 id="up-nuvem-tit">Dados compartilhados</h3><p id="up-nuvem-txt"></p></div></div>
+      <form class="up-senha" id="up-senha" hidden>
+        <label for="up-senha-in">Senha de atualização</label>
+        <input type="password" id="up-senha-in" autocomplete="current-password" required>
+        <button type="submit" class="btn">Liberar envio</button>
+      </form>
+      <button type="button" class="btn sec" id="up-sair" hidden>Bloquear envio neste computador</button>
     </div>
     <div class="up-pend" id="up-pend" hidden>
       <h3>Atualização ainda não publicada</h3>

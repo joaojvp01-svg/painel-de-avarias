@@ -1,4 +1,5 @@
-/* Aba "Atualizar dados": lê as planilhas, atualiza o painel neste navegador e gera o pacote da pasta data para publicar. */
+/* Aba "Atualizar dados": lê as planilhas e grava o resultado na nuvem (Upstash), para todos verem.
+   Sem a nuvem configurada, atualiza só este navegador e gera o pacote da pasta data para publicar no GitHub. */
 const NOMES_FONTE = { ocorrencias: 'Consolidado', itens: 'Itens (Lincros)', avarias_cd: 'Avarias do CD' };
 const fmtHora = (iso) => { if (!iso) return '—'; const d = new Date(iso); return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
 
@@ -31,18 +32,56 @@ function zip(arquivos) {
 }
 
 /* ---------- estado da aba ---------- */
+const ORIGEM_TXT = { nuvem: 'Atualizado para todos', site: 'Publicado', local: 'Atualizado só neste computador' };
 window.desenhaAtualizar = function () {
   for (const id of dash.DATASETS) {
     const m = dash.meta(id), el = document.getElementById('up-status-' + id);
     if (!el) continue;
     if (!m || !m.atualizado_em) { el.textContent = 'Ainda sem dados'; continue; }
-    el.textContent = `${m.origem === 'local' ? 'Atualizado neste computador' : 'Publicado'} em ${fmtHora(m.atualizado_em)}` + (m.ate ? ` · dados até ${fmtData(m.ate)}` : '');
+    el.textContent = `${ORIGEM_TXT[m.origem] || 'Publicado'} em ${fmtHora(m.atualizado_em)}` + (m.ate ? ` · dados até ${fmtData(m.ate)}` : '');
+  }
+  const nv = dash.nuvem();
+  document.getElementById('up-passos-nuvem').hidden = !nv.configurado;
+  document.getElementById('up-passos-local').hidden = nv.configurado;
+  const box = document.getElementById('up-nuvem');
+  box.hidden = false;
+  const pt = document.getElementById('up-nuvem-pt'), tit = document.getElementById('up-nuvem-tit'), txt = document.getElementById('up-nuvem-txt');
+  const form = document.getElementById('up-senha'), sair = document.getElementById('up-sair');
+  if (!nv.configurado) {
+    pt.className = 'pt off';
+    tit.textContent = 'Banco de dados não conectado';
+    txt.textContent = 'Os envios ficam só neste computador. Para gravar para todos, conecte o Upstash ao projeto na Vercel (passo a passo no README).';
+    form.hidden = true; sair.hidden = true;
+  } else if (!nv.senhaDefinida) {
+    pt.className = 'pt off';
+    tit.textContent = 'Falta definir a senha de atualização';
+    txt.textContent = 'O banco de dados está conectado. Crie a variável SENHA_ATUALIZACAO na Vercel para liberar o envio de planilhas.';
+    form.hidden = true; sair.hidden = true;
+  } else {
+    pt.className = 'pt';
+    tit.textContent = 'Dados compartilhados';
+    txt.textContent = nv.temSenha
+      ? 'Envio liberado neste computador. Cada planilha enviada atualiza o painel de todos.'
+      : 'Os números do painel são os mesmos para todos. Informe a senha para enviar planilhas.';
+    form.hidden = nv.temSenha; sair.hidden = !nv.temSenha;
   }
   const pend = dash.pendentes();
   document.getElementById('up-pend').hidden = !pend.length;
   if (pend.length) document.getElementById('up-pend-txt').textContent =
-    `${pend.map((id) => NOMES_FONTE[id]).join(', ')} ${pend.length > 1 ? 'foram atualizados' : 'foi atualizado'} só neste navegador. Baixe o pacote de dados e substitua a pasta data no GitHub para que todos vejam os mesmos números.`;
+    `${pend.map((id) => NOMES_FONTE[id]).join(', ')} ${pend.length > 1 ? 'foram atualizados' : 'foi atualizado'} só neste navegador. ` +
+    (nv.configurado ? 'Envie a planilha de novo com a senha liberada para gravar para todos, ou baixe o pacote de dados como cópia.'
+                    : 'Baixe o pacote de dados e substitua a pasta data no GitHub para que todos vejam os mesmos números.');
 };
+document.getElementById('up-senha').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const inp = document.getElementById('up-senha-in'), bt = e.target.querySelector('button');
+  bt.disabled = true;
+  try { await dash.confereSenha(inp.value); inp.value = ''; }
+  catch (err) { document.getElementById('up-nuvem-txt').textContent = err.message || 'Não foi possível conferir a senha.'; inp.select(); bt.disabled = false; return; }
+  bt.disabled = false;
+  window.desenhaAtualizar();
+});
+document.getElementById('up-sair').addEventListener('click', () => { dash.esqueceSenha(); window.desenhaAtualizar(); });
 dash.onData(() => window.desenhaAtualizar());
 
 function zona(id, aoArquivos) {
@@ -61,12 +100,23 @@ function estado(id, tipo, texto, fracao) {
   if (fracao != null) box.querySelector('.pr-up-bar i').style.width = Math.round(fracao * 100) + '%';
 }
 const soXlsx = (files) => files.filter((x) => /\.xlsx$/i.test(x.name));
+const ondeFoi = (o) => (o === 'nuvem' ? 'Todos já veem os novos números.' : 'Atualizado só neste computador.');
 const nomesDe = (fs, plural) => fs.length === 1 ? fs[0].name : `${fs.length} ${plural}`;
 const ocupado = {};
 async function tarefa(chave, msgId, f) {
   if (ocupado[chave]) return;
+  const nv = dash.nuvem();
+  if (nv.configurado && nv.senhaDefinida && !nv.temSenha) {
+    estado(msgId, 'erro', 'Informe a senha de atualização no quadro acima antes de enviar.');
+    document.getElementById('up-senha-in').focus();
+    return;
+  }
   ocupado[chave] = true;
-  try { await f(); } catch (e) { console.error(e); estado(msgId, 'erro', (e && e.message) || 'Não foi possível ler o arquivo.'); }
+  try { await f(); } catch (e) {
+    console.error(e);
+    if (e && e.status === 401) { dash.esqueceSenha(); window.desenhaAtualizar(); }
+    estado(msgId, 'erro', (e && e.message) || 'Não foi possível ler o arquivo.');
+  }
   ocupado[chave] = false;
 }
 
@@ -82,9 +132,10 @@ zona('up-zona-c', (files) => tarefa('c', 'up-msg-c', async () => {
   let novos = 0;
   for (const x of r.linhas) { if (!base.has(x.nf_implantacao)) novos++; base.set(x.nf_implantacao, x); }
   const todas = [...base.values()].sort((a, b) => ((a.data_implantacao || '') + '|' + a.nf_implantacao).localeCompare((b.data_implantacao || '') + '|' + b.nf_implantacao));
-  await dash.salva('ocorrencias', todas, nomes);
+  estado('up-msg-c', 'run', 'Gravando…', 0.97);
+  const onde = await dash.salva('ocorrencias', todas, nomes);
   const datas = r.linhas.map((x) => x.data_implantacao).filter(Boolean).sort();
-  estado('up-msg-c', 'ok', `Painel atualizado: ${nf.format(r.linhas.length)} pedidos implantados lidos de ${r.abas} abas (${fmtData(datas[0])} a ${fmtData(datas[datas.length - 1])}), ${nf.format(novos)} novos. A base tem ${nf.format(todas.length)} pedidos.`);
+  estado('up-msg-c', 'ok', `Painel atualizado: ${nf.format(r.linhas.length)} pedidos implantados lidos de ${r.abas} abas (${fmtData(datas[0])} a ${fmtData(datas[datas.length - 1])}), ${nf.format(novos)} novos. A base tem ${nf.format(todas.length)} pedidos. ${ondeFoi(onde)}`);
 }));
 
 zona('up-zona-i', (files) => tarefa('i', 'up-msg-i', async () => {
@@ -95,9 +146,10 @@ zona('up-zona-i', (files) => tarefa('i', 'up-msg-i', async () => {
   const nomes = nomesDe(fs, 'relatórios');
   estado('up-msg-i', 'run', `Lendo ${nomes}…`, 0);
   const r = await lerItens(fs, oc.data, it.status === 'ok' ? it.data : [], (p) => estado('up-msg-i', 'run', `Lendo ${nomes}…`, p * 0.95));
-  await dash.salva('itens', r.linhas, nomes);
+  estado('up-msg-i', 'run', 'Gravando…', 0.97);
+  const onde = await dash.salva('itens', r.linhas, nomes);
   const nfs = new Set(r.linhas.map((x) => x.nf_implantacao)).size;
-  estado('up-msg-i', 'ok', `Painel atualizado: ${nf.format(r.nfsNovas)} pedidos implantados com itens neste envio. A base tem itens de ${nf.format(nfs)} pedidos (${nf.format(r.linhas.length)} linhas).`);
+  estado('up-msg-i', 'ok', `Painel atualizado: ${nf.format(r.nfsNovas)} pedidos implantados com itens neste envio. A base tem itens de ${nf.format(nfs)} pedidos (${nf.format(r.linhas.length)} linhas). ${ondeFoi(onde)}`);
 }));
 
 zona('up-zona-m', (files) => tarefa('m', 'up-msg-m', async () => {
@@ -109,9 +161,10 @@ zona('up-zona-m', (files) => tarefa('m', 'up-msg-m', async () => {
   const porFab = await lerAvariasCD(fs, (p) => estado('up-msg-m', 'run', `Lendo ${nomes}…`, p * 0.95));
   const manter = (atual.status === 'ok' ? atual.data : []).filter((r) => !porFab.has(r.fabrica));
   const todas = manter.concat([...porFab.values()].flat()).sort((a, b) => (a.data + a.fabrica + a.titulo).localeCompare(b.data + b.fabrica + b.titulo));
-  await dash.salva('avarias_cd', todas, nomes);
+  estado('up-msg-m', 'run', 'Gravando…', 0.97);
+  const onde = await dash.salva('avarias_cd', todas, nomes);
   const resumo = [...porFab.entries()].map(([f, l]) => `${f}: ${nf.format(l.length)} lançamentos, ${kg(d3.sum(l, (x) => x.peso_kg))}`).join(' · ');
-  estado('up-msg-m', 'ok', `Painel atualizado (2026). ${resumo}.`);
+  estado('up-msg-m', 'ok', `Painel atualizado (2026). ${resumo}. ${ondeFoi(onde)}`);
 }));
 
 document.getElementById('up-exportar').addEventListener('click', () => {
